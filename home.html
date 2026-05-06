@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Habit Tracker</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+  <style>
+    body {
+  background: linear-gradient(135deg, cornflowerblue, silver);
+
+
+      font-family: 'Montserrat', sans-serif;
+      color: #164c7e;
+      margin: 0;
+      min-height: 100vh;
+    }
+    /* Navbar Styles */
+    .navbar {
+      background: linear-gradient(90deg, #1562ae 0%, #23b6e5 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 36px 20px 32px;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 2px 18px rgba(35,182,229,0.08);
+    }
+    .navbar-title {
+      font-size: 2rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: .02em;
+    }
+    .profile-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.18);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: background 0.17s;
+    }
+    .profile-btn:hover {
+      background: rgba(255,255,255,0.28);
+    }
+    .profile-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: #fff;
+      fill: none;
+      stroke-width: 2;
+    }
+    /* Welcome section */
+    .center-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 60px;
+      margin-bottom: 40px;
+      min-height: 330px;
+      text-align: center;
+    }
+    .welcome-btn {
+      margin-bottom: 28px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 22px;
+      background: #cdf0fa;
+      color: #1996df;
+      font-weight: bold;
+      padding: 10px 32px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(35,182,229,0.13);
+    }
+    .main-welcome {
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: #13294b;
+      margin-bottom: 12px;
+    }
+    .highlight {
+      color: #23b6e5;
+      font-weight: 800;
+      font-size: 3.2rem;
+    }
+    .welcome-desc {
+      font-size: 1.25rem;
+      color: #527ca8;
+      max-width: 600px;
+      margin-bottom: 34px;
+    }
+    .journey-btn {
+      font-size: 1.2rem;
+      background: linear-gradient(90deg, #1996df 0%, #23b6e5 100%);
+      color: #fff;
+      padding: 16px 38px;
+      border: none;
+      border-radius: 29px;
+      font-weight: 700;
+      box-shadow: 0 4px 20px rgba(35,182,229,0.12);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .journey-btn svg {
+      width: 22px;
+      height: 22px;
+      fill: #fff;
+    }
+    /* Flash card section */
+    h1 {
+      text-align: center;
+      font-size: 3rem;
+      color: #11305e;
+      margin-top: 36px;
+      font-weight: bold;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 1.4rem;
+      margin: 16px 0;
+      color: #296eb8;
+    }
+    .flash-card-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 42px;
+      justify-content: center;
+      margin-top: 48px;
+      margin-bottom: 64px;
+    }
+    /* Flip card container */
+    .flash-card {
+      background: none;
+      min-width: 300px;
+      max-width: 340px;
+      min-height: 260px;
+      margin-bottom: 24px;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+    .flash-card-inner {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      transition: transform 0.6s cubic-bezier(.4,2.3,.3,1);
+      transform-style: preserve-3d;
+    }
+    .flash-card.flip .flash-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flash-card-front, .flash-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+      box-shadow: 0 4px 24px rgba(16, 48, 94, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      background: #e3f1fd;
+    }
+    .flash-card-front .icon {
+      font-size: 48px;
+      margin-bottom: 18px;
+    }
+    .flash-card-front .title {
+      font-weight: bold;
+      font-size: 1.3rem;
+      color: #164c7e;
+    }
+    .flash-card-front .reveal-text {
+      color: #4683d9;
+      margin-top: 12px;
+      font-size: 1.08rem;
+    }
+    .flash-card-back {
+      transform: rotateY(180deg);
+      color: #2b3c6f;
+      font-size: 1.12rem;
+      text-align: center;
+      background: #dcefff;
+      padding: 24px;
+      border-radius: 24px;
+      box-shadow: 0 4px 24px rgba(16, 48, 94, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (max-width: 900px) {
+      .flash-card-list { flex-direction: column; align-items: center; }
+      .main-welcome, .highlight { font-size: 2.1rem; }
+      .center-content { margin-top: 28px; min-height: 220px; }
+      .navbar-title { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+ <!-- NAVBAR HEADER -->
+<div class="navbar">
+  <div class="navbar-title">
+    <svg width="32" height="32" viewBox="0 0 32 32" style="margin-right:4px;">
+      <circle cx="16" cy="16" r="14" stroke="#fff" stroke-width="2" fill="none"/>
+      <path d="M10 16.5 l3.5 4L22 11" stroke="#23b6e5" stroke-width="3" fill="none" />
+    </svg>
+    Habit Tracker
+  </div>
+
+  <!-- ✅ Buttons wrapper with small gap -->
+  <div style="display:flex; gap:8px;">
+    <!-- Profile Button -->
+    <button class="profile-btn" title="Profile" onclick="window.location.href='profile.html'">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M2 20c0-4 16-4 16 0"/>
+      </svg>
+    </button>
+
+    <!-- Logout Button -->
+    <button class="profile-btn" title="Logout" onclick="window.location.href='index.html'">
+      <svg viewBox="0 0 24 24">
+        <path d="M10 17l5-5-5-5M15 12H3M19 4h2v16h-2"/>
+      </svg>
+    </button>
+  </div>
+</div>
+ <!-- WELCOME SECTION -->
+  <div class="center-content">
+    <button class="welcome-btn">Transform Your Life Today</button>
+    <div class="main-welcome">
+      Welcome to Your <span class="highlight">Habit Journey</span>
+    </div>
+    <div class="welcome-desc">
+      "Small habits make a big difference. Start today, stay consistent, and shape your future."
+    </div>
+    <button class="journey-btn" onclick="alert('Start your personalized habit journey coming soon!')">
+      <svg viewBox="0 0 24 24">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+      Start Your Journey
+    </button>
+  </div>
+  <!-- FLASH CARD SECTION -->
+  <h1>Essential Habit Facts</h1>
+  <div class="subtitle">Click any card to reveal the insight</div>
+  <div class="flash-card-list">
+    <div class="flash-card" onclick="toggleCard(this)">
+      <div class="flash-card-inner">
+        <div class="flash-card-front">
+          <div class="icon">🌅</div>
+          <div class="title">Morning Routines Matter</div>
+          <div class="reveal-text">Tap to reveal</div>
+        </div>
+        <div class="flash-card-back">
+          A positive morning routine increases focus and happiness throughout your day.
+        </div>
+      </div>
+    </div>
+    <div class="flash-card" onclick="toggleCard(this)">
+      <div class="flash-card-inner">
+        <div class="flash-card-front">
+          <div class="icon">📈</div>
+          <div class="title">Small Changes, Big Impact</div>
+          <div class="reveal-text">Tap to reveal</div>
+        </div>
+        <div class="flash-card-back">
+          Consistent small improvements can lead to remarkable long-term results.
+        </div>
+      </div>
+    </div>
+    <div class="flash-card" onclick="toggleCard(this)">
+      <div class="flash-card-inner">
+        <div class="flash-card-front">
+          <div class="icon">🔗</div>
+          <div class="title">Habit Stacking Works</div>
+          <div class="reveal-text">Tap to reveal</div>
+        </div>
+        <div class="flash-card-back">
+          Linking new habits to established ones makes routines stick more effectively.
+        </div>
+      </div>
+    </div>
+    <div class="flash-card" onclick="toggleCard(this)">
+      <div class="flash-card-inner">
+        <div class="flash-card-front">
+          <div class="icon">📝</div>
+          <div class="title">Write Down Your Goals</div>
+          <div class="reveal-text">Tap to reveal</div>
+        </div>
+        <div class="flash-card-back">
+          People who write down their goals are 42% more likely to achieve them!
+        </div>
+      </div>
+    </div>
+    <div class="flash-card" onclick="toggleCard(this)">
+      <div class="flash-card-inner">
+        <div class="flash-card-front">
+          <div class="icon">⏳</div>
+          <div class="title">Patience Is Key</div>
+          <div class="reveal-text">Tap to reveal</div>
+        </div>
+        <div class="flash-card-back">
+          On average, it takes 66 days to form a new habit.
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function toggleCard(card){
+      card.classList.toggle('flip');
+    }
+  </script>
+</body>
+</html>

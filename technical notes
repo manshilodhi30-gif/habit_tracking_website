@@ -1,0 +1,100 @@
+user : mansi
+paasword: mansi@2
+📝 Technical Notes for Presentation
+1. Database Connection
+Used db.php with correct parameters:
+
+php
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db   = "my_login_db";
+$conn = new mysqli($host, $user, $pass, $db);
+Common issue: leaving echo "Database connected successfully!"; inside db.php → caused extra output in responses.
+
+Fix: remove/comment out test echoes so only "success", "exists", "fail", "nouser" are returned.
+
+2. Signup Workflow
+Form fields: name="name", name="signupPassword", name="confirmPassword".
+
+Validation: JavaScript checks if password and confirm password match before sending request.
+
+Backend (signup.php):
+
+Checks if username exists.
+
+Hashes password with password_hash().
+
+Inserts into table:
+
+php
+INSERT INTO users (username, `password`) VALUES ('$username', '$hashed')
+Debugging:
+
+Added echo "error: " . $conn->error . " | SQL: " . $sql; to see exact SQL error.
+
+Fixed parse errors by properly closing {} braces.
+
+Removed extra HTML comments (<!-- -->) from PHP output.
+
+3. Login Workflow
+Form fields: name="username", name="password".
+
+Backend (login.php):
+
+Fetches user by username.
+
+Uses password_verify($input, $storedHash) to check password.
+
+Returns "success", "fail", or "nouser".
+
+4. Password Handling
+Why hashed passwords?
+
+password_hash() generates secure one‑way hash (e.g., $2y$10$...).
+
+Protects users if database is leaked.
+
+Debugging tip:
+
+To see the real password, print $_POST['signupPassword'] or $_POST['password'] during signup/login (not from database).
+
+Best practice:
+
+Store only hashes.
+
+Verify with password_verify() during login.
+
+5. Common Errors & Fixes
+Error: “Unclosed {” → fixed by closing all braces properly.
+
+Error: “Error signing up” → caused by:
+
+Wrong column names.
+
+Extra echo output from db.php.
+
+Reserved keyword password → solved by using backticks (`\``).
+
+Error: Response mismatch → solved by cleaning PHP output so JS receives only "success".
+
+6. Key Learnings
+Always check browser console (F12) for server responses and errors.
+
+Keep PHP files clean: no extra HTML, comments, or closing ?>.
+
+Use console.log("Server response:", data); in JS to debug fetch responses.
+
+Secure password storage is essential — never store plain text.
+
+🎯 Presentation Tip: You can present this as a “Debugging Journey”:
+
+Problem (alerts not showing, errors).
+
+Investigation (console logs, SQL errors).
+
+Fixes (db.php cleanup, correct queries, hashed passwords).
+
+Outcome (secure signup/login working).
+
+here is the structure of my databse please use this structure CREATE DATABASE my_login_db; CREATE TABLE users ( id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(50) NOT NULL UNIQUE, password VARCHAR(255) NOT NULL );CREATE TABLE habits ( habit_id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, habit_name VARCHAR(100) NOT NULL, target_frequency VARCHAR(50), date_created DATE NOT NULL, -- Foreign Key definition is correct: FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE );3. CHILD TABLE: habit_tracking -- This table references habits(habit_id). CREATE TABLE habit_tracking ( tracking_id INT AUTO_INCREMENT PRIMARY KEY, habit_id INT NOT NULL, log_date DATE NOT NULL, is_completed TINYINT(1) NOT NULL DEFAULT 0, notes TEXT, FOREIGN KEY (habit_id) REFERENCES habits(habit_id) ON DELETE CASCADE, UNIQUE KEY unique_log (habit_id, log_date) );

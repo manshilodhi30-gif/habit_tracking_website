@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, cornflowerblue, silver);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Section */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            gap: 2rem;
+        }
+
+        /* Profile Container */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .profile-container {
+            background-color:white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 320px;
+        }
+
+        .profile-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, dodgerblue, aqua);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2.5rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .fact-container {
+            background-color:white;
+            padding: 1rem;
+            border-radius: 8px;
+            /*border-left: 4px solid dodgerblue;*/
+        }
+
+        .fact-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .fact-text {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-history {
+            background: rgba(255, 255, 255, 0.3);
+            color: #333;
+        }
+
+        .btn-history:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.3);
+            color: #333;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Calendar */
+        .calendar-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 300px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .calendar-header h3 {
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .calendar-nav {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .calendar-nav:hover {
+            background: #f0f0f0;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: bold;
+            color: #666;
+            padding: 0.25rem;
+            font-size: 0.7rem;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .calendar-day:hover {
+            background: #e3f2fd;
+        }
+
+        .calendar-day.other-month {
+            color: #ccc;
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, dodgerblue, aqua);
+            color: white;
+            font-weight: bold;
+        }
+
+        .calendar-day.selected {
+            background: dodgerblue;
+            color: white;
+        }
+
+        /* Day Selector */
+        .day-selector {
+            background: linear-gradient(135deg, dodgerblue, aqua);
+            border-radius: 12px;
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .day-selector h2 {
+            color: white;
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .day-nav {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .day-nav:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* Habit Boxes */
+        .habits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .habit-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 120px;
+            transition: transform 0.2s;
+        }
+
+        .habit-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .habit-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .habit-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+
+        .habit-text {
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .habit-text.completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .habit-text.empty {
+            color: #aaa;
+            font-style: italic;
+        }
+
+        .add-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, dodgerblue, aqua);
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .add-btn:hover {
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: dodgerblue;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, dodgerblue, aqua);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .modal-btn:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+            }
+
+            .profile-container,
+            .calendar-container {
+                width: 100%;
+            }
+
+            .day-selector h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <div class="header">
+            <!-- Profile Section -->
+            <div class="profile-section">
+                <div class="profile-container">
+                    <div class="profile-icon">U</div>
+                    <div class="fact-container">
+                        <div class="fact-title">💡 Did You Know?</div>
+                        <div class="fact-text">
+                            It takes an average of 66 days to form a new habit. Consistency is more important than perfection. Small daily actions lead to remarkable long-term results!
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-history" onclick="window.location.href='history.html'">📊 History</button>
+                    <button class="btn btn-logout" onclick="window.location.href='index.html'">🚪 Logout</button>
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button class="calendar-nav" onclick="prevMonth()">←</button>
+                    <h3 id="currentMonth"></h3>
+                    <button class="calendar-nav" onclick="nextMonth()">→</button>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+        </div>
+
+        <!-- Day Selector -->
+        <div class="day-selector">
+            <button class="day-nav" onclick="prevDay()">←</button>
+            <h2 id="currentDay"></h2>
+            <button class="day-nav" onclick="nextDay()">→</button>
+        </div>
+
+        <!-- Habit Boxes -->
+        <div class="habits-grid" id="habitsGrid"></div>
+    </div>
+
+    <!-- Modal for Adding Habit -->
+    <div class="modal" id="habitModal">
+        <div class="modal-content">
+            <h2 class="modal-header">Add Habit</h2>
+            <input type="text" class="modal-input" id="habitInput" placeholder="Enter habit name">
+            <button class="modal-btn" onclick="saveHabit()">Add Habit</button>
+        </div>
+    </div>
+
+    <script>
+        // Days of the week
+        const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const DAY_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        // State
+        let currentDayIndex = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1; // Monday = 0
+        let currentDate = new Date();
+        let selectedDate = new Date();
+        let editingHabitId = null;
+        
+        let habits = [
+            { id: '1', name: '', completed: false },
+            { id: '2', name: '', completed: false },
+            { id: '3', name: '', completed: false },
+            { id: '4', name: '', completed: false }
+        ];
+
+        // Initialize
+        function init() {
+            updateDayDisplay();
+            renderCalendar();
+            renderHabits();
+        }
+
+        // Day Navigation
+        function prevDay() {
+            currentDayIndex = currentDayIndex === 0 ? 6 : currentDayIndex - 1;
+            updateDayDisplay();
+        }
+
+        function nextDay() {
+            currentDayIndex = currentDayIndex === 6 ? 0 : currentDayIndex + 1;
+            updateDayDisplay();
+        }
+
+        function updateDayDisplay() {
+            document.getElementById('currentDay').textContent = DAYS_OF_WEEK[currentDayIndex];
+        }
+
+        // Calendar Functions
+        function prevMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('currentMonth').textContent = 
+                `${MONTH_NAMES[month]} ${year}`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            
+            let html = '';
+            
+            // Day headers
+            DAY_HEADERS.forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+            
+            // Previous month days
+            for (let i = firstDay - 1; i >= 0; i--) {
+                html += `<div class="calendar-day other-month">${daysInPrevMonth - i}</div>`;
+            }
+            
+            // Current month days
+            const today = new Date();
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isToday = day === today.getDate() && 
+                               month === today.getMonth() && 
+                               year === today.getFullYear();
+                const isSelected = day === selectedDate.getDate() && 
+                                  month === selectedDate.getMonth() && 
+                                  year === selectedDate.getFullYear();
+                
+                let className = 'calendar-day';
+                if (isToday) className += ' today';
+                if (isSelected && !isToday) className += ' selected';
+                
+                html += `<div class="${className}" onclick="selectDate(${day})">${day}</div>`;
+            }
+            
+            // Next month days
+            const totalCells = firstDay + daysInMonth;
+            const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+            for (let i = 1; i <= remainingCells; i++) {
+                html += `<div class="calendar-day other-month">${i}</div>`;
+            }
+            
+            document.getElementById('calendarGrid').innerHTML = html;
+        }
+
+        function selectDate(day) {
+            selectedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+            renderCalendar();
+        }
+
+        // Habit Functions
+        function renderHabits() {
+            const grid = document.getElementById('habitsGrid');
+            grid.innerHTML = '';
+            
+            habits.forEach(habit => {
+                const box = document.createElement('div');
+                box.className = 'habit-box';
+                
+                let textClass = 'habit-text';
+                if (habit.completed) textClass += ' completed';
+                if (!habit.name) textClass += ' empty';
+                
+                box.innerHTML = `
+                    <div class="habit-content">
+                        <input type="checkbox" 
+                               class="habit-checkbox" 
+                               ${habit.completed ? 'checked' : ''}
+                               onchange="toggleHabit('${habit.id}')">
+                        <span class="${textClass}">
+                            ${habit.name || 'No habit added'}
+                        </span>
+                    </div>
+                    <button class="add-btn" onclick="openAddHabit('${habit.id}')">+</button>
+                `;
+                
+                grid.appendChild(box);
+            });
+        }
+
+        function toggleHabit(id) {
+            const habit = habits.find(h => h.id === id);
+            if (habit) {
+                habit.completed = !habit.completed;
+                renderHabits();
+            }
+        }
+
+        function openAddHabit(id) {
+            editingHabitId = id;
+            document.getElementById('habitInput').value = '';
+            document.getElementById('habitModal').classList.add('active');
+            document.getElementById('habitInput').focus();
+        }
+
+        function saveHabit() {
+            const input = document.getElementById('habitInput');
+            const habitName = input.value.trim();
+            
+            if (habitName && editingHabitId) {
+                const habit = habits.find(h => h.id === editingHabitId);
+                if (habit) {
+                    habit.name = habitName;
+                    renderHabits();
+                }
+            }
+            
+            closeModal();
+        }
+
+        function closeModal() {
+            document.getElementById('habitModal').classList.remove('active');
+            editingHabitId = null;
+        }
+
+        // Button Actions
+        function showHistory() {
+            alert('History feature - Track your progress over time!');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                alert('Logged out successfully!');
+            }
+        }
+
+        // Close modal on background click
+        document.getElementById('habitModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Enter key to save habit
+        document.getElementById('habitInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                saveHabit();
+            }
+        });
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
